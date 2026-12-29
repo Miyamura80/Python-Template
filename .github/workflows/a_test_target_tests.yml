@@ -19,6 +19,9 @@ on:
         required: false
         default: 'staging'
 
+permissions:
+  contents: read
+
 jobs:
   target_tests:
     if: github.event_name == 'pull_request' || github.event.pull_request == null
@@ -48,14 +51,6 @@ jobs:
     - name: Install dependencies
       run: |
         uv sync
-    - name: Set environment variables
-      run: |
-        echo "DEV_ENV=${{ secrets.DEV_ENV }}" >> $GITHUB_ENV
-        echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" >> $GITHUB_ENV
-        echo "ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }}" >> $GITHUB_ENV
-        echo "GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}" >> $GITHUB_ENV
-        echo "PERPLEXITY_API_KEY=${{ secrets.PERPLEXITY_API_KEY }}" >> $GITHUB_ENV
-        echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> $GITHUB_ENV
     - name: Run fast tests with coverage
       run: |
         uv run pytest -n auto --durations=10 --cov=src --cov=common --cov=utils --cov-report=term-missing -m "not slow and not nondeterministic" tests/
